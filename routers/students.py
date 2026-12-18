@@ -1,8 +1,7 @@
 from schemas import StudentCreate, StudentResponse, StudentUpdate
 from models import Student, Course
 from database import get_db
-from auth import verify_api_key
-from auth import authenticate_user
+from auth import authenticate_user, require_admin
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -97,7 +96,7 @@ def get_students(
 def update_student(
     student_id: int,
     student_data: StudentCreate,
-    current_user = Depends(authenticate_user),
+    current_user = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
         
@@ -130,7 +129,7 @@ def update_student(
 def partially_update_student(
     student_id: int,
     partially_update_data: StudentUpdate,
-    current_user = Depends(authenticate_user),
+    current_user = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
     student = db.query(Student).filter(Student.id == student_id).first()
@@ -162,7 +161,7 @@ def partially_update_student(
 def delete_student(
     student_id: int,
     db: Session = Depends(get_db),
-    current_user = Depends(authenticate_user)
+    current_user = Depends(require_admin)
 ):
     student = db.query(Student).filter(Student.id == student_id).first()
 

@@ -1,7 +1,7 @@
 from schemas import CourseResponse, CreateCourse
 from models import Course
 from database import get_db
-from auth import authenticate_user
+from auth import authenticate_user, require_admin
 
 from sqlalchemy.orm import Session
 from fastapi import Depends, APIRouter
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/courses")
 @router.post("", response_model=CourseResponse, status_code=201)
 def post_course(
     course: CreateCourse,
-    current_user = Depends(authenticate_user),
+    current_user = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
     
